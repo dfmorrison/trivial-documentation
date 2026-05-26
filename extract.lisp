@@ -93,17 +93,18 @@ value KIND."
 
 (defun class-definition (class-name)
   "Compile definition for CLASS-NAME."
-  (if (subtypep (find-class class-name)
-		(find-class 'structure-object))
-      (make-definition :structure
-		       :documentation (documentation class-name 'type))
-      (make-definition :class
-		       :precedence-list
-		       (mapcar #'class-name
-			       (class-precedence-list class-name))
-		       :initargs (class-slot-initargs class-name)
-		       :documentation (documentation class-name 'type)
-                       :slots (class-slots class-name))))
+  (let ((class (find-class class-name)))
+    (cond ((subtypep class (find-class 'structure-object))
+           (make-definition :structure
+                            :documentation (documentation class-name 'type)))
+          (t (closer-mop:ensure-finalized class)
+             (make-definition :class
+                              :precedence-list
+                              (mapcar #'class-name
+                                      (class-precedence-list class-name))
+                              :initargs (class-slot-initargs class-name)
+                              :documentation (documentation class-name 'type)
+                              :slots (class-slots class-name))))))
 
 (defun type-definition (type-name)
   "Compile definition for TYPE-NAME."
